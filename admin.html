@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin Panel — Marline4d</title>
+
+    <!-- existing global styles -->
+    <link rel="stylesheet" href="css/styles.css" />
+    <!-- your UI helper css (loading, toast, progress) -->
+    <link rel="stylesheet" href="css/ui.css" />
+
+    <style>
+      :root {
+        --bg: #1a1021;
+        --card: #241539;
+        --muted: #8f86a0;
+        --accent: #6b3fbf; /* deep purple */
+        --accent-2: #a56cff;
+        --panel: #120812;
+      }
+
+      html,
+      body {
+        height: 100%;
+        background: linear-gradient(180deg, var(--bg), #120714);
+        color: #e6def7;
+        font-family: Inter, "Segoe UI", Roboto, Arial, sans-serif;
+        margin: 0;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* layout */
+      .app {
+        display: grid;
+        grid-template-columns: 260px 1fr;
+        min-height: 100vh;
+      }
+
+      /* SIDEBAR */
+      .sidebar {
+        background: linear-gradient(180deg, rgba(20, 9, 30, 0.95), rgba(22, 10, 30, 0.9));
+        padding: 18px;
+        border-right: 1px solid rgba(255, 255, 255, 0.03);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .brand .logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, var(--accent), var(--accent-2));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        color: white;
+        font-size: 18px;
+        box-shadow: 0 6px 18px rgba(107, 63, 191, 0.18);
+      }
+      .brand .title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #f0e7ff;
+      }
+      .brand .subtitle {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 2px;
+      }
+
+      .nav {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .nav button {
+        background: transparent;
+        border: none;
+        color: #d8c8ff;
+        text-align: left;
+        padding: 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+      }
+      .nav button:hover {
+        background: rgba(107, 63, 191, 0.12);
+        color: white;
+        transform: translateX(6px);
+      }
+      .nav button.active {
+        background: linear-gradient(90deg, rgba(107, 63, 191, 0.18), rgba(165, 108, 255, 0.08));
+        color: white;
+        box-shadow: inset 0 0 15px rgba(107, 63, 191, 0.06);
+      }
+
+      .sidebar .section-title {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 6px;
+      }
+
+      .sidebar .admin-card {
+        margin-top: auto;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+        padding: 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .admin-card .avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        background: linear-gradient(45deg, var(--accent), var(--accent-2));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: 700;
+      }
+      .admin-card .meta {
+        font-size: 13px;
+      }
+      .admin-card .meta .name {
+        font-weight: 700;
+        color: #f6efff;
+      }
+      .admin-card .meta .role {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+
+      /* TOPBAR + MAIN */
+      .main {
+        padding: 18px 20px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+      .topbar .left {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .topbar .marquee {
+        background: linear-gradient(90deg, rgba(107, 63, 191, 0.12), rgba(165, 108, 255, 0.06));
+        color: #e8ddff;
+        padding: 8px 12px;
+        border-radius: 10px;
+        font-weight: 700;
+        overflow: hidden;
+        width: 420px;
+      }
+      .marquee .inner {
+        display: inline-block;
+        white-space: nowrap;
+        animation: marquee 12s linear infinite;
+      }
+      @keyframes marquee {
+        from {
+          transform: translateX(0%);
+        }
+        to {
+          transform: translateX(-50%);
+        }
+      }
+
+      .actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+
+      /* Content area */
+      .content {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.01), rgba(255, 255, 255, 0));
+        padding: 18px;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.03);
+        min-height: 60vh;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 12px;
+      }
+      .card {
+        background: var(--card);
+        padding: 12px;
+        border-radius: 10px;
+        color: #e9dbff;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4);
+        border: 1px solid rgba(255, 255, 255, 0.02);
+      }
+      .card h3 {
+        margin: 0 0 8px 0;
+        font-size: 14px;
+        color: #f6efff;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      /* table */
+      table.admin-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+      }
+      table.admin-table thead th {
+        text-align: left;
+        padding: 10px 8px;
+        color: #dcd0ff;
+        font-weight: 700;
+        font-size: 13px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      }
+      table.admin-table tbody td {
+        padding: 10px 8px;
+        border-bottom: 1px dashed rgba(255, 255, 255, 0.02);
+        color: #e6def7;
+        vertical-align: middle;
+      }
+      .small-muted {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .btn {
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        color: white;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-weight: 700;
+        box-shadow: 0 8px 20px rgba(107, 63, 191, 0.12);
+      }
+      .btn.ghost {
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.04);
+        color: #d8c8ff;
+      }
+      .btn.danger {
+        background: linear-gradient(90deg, #ff5f5f, #ff8a75);
+      }
+
+      .actions-cell button {
+        margin-right: 6px;
+      }
+
+      /* responsive */
+      @media (max-width: 960px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+        .sidebar {
+          display: flex;
+          flex-direction: row;
+          overflow: auto;
+          padding: 10px;
+          gap: 8px;
+        }
+        .main {
+          padding: 12px;
+        }
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="app">
+      <!-- SIDEBAR -->
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="logo">ML</div>
+          <div>
+            <div class="title">Marline4d</div>
+            <div class="subtitle">Panel Admin</div>
+          </div>
+        </div>
+
+        <div class="nav" role="navigation" aria-label="Sidebar Menu">
+          <button class="nav-item active" data-view="dashboard">Dashboard</button>
+          <button class="nav-item" data-view="deposits">Deposit</button>
+          <button class="nav-item" data-view="withdraws">Withdraw</button>
+          <button class="nav-item" data-view="users">Users</button>
+          <button class="nav-item" data-view="logs">Riwayat / Logs</button>
+          <button class="nav-item" data-view="messages">Pesan</button>
+          <button class="nav-item" data-view="settings">Settings</button>
+        </div>
+
+        <div class="section-title">Admin Info</div>
+        <div class="admin-card" id="adminCard">
+          <div class="avatar" id="adminAvatar">A</div>
+          <div class="meta">
+            <div class="name" id="adminName">-</div>
+            <div class="role" id="adminRole">-</div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN -->
+      <main class="main">
+        <div class="topbar">
+          <div class="left">
+            <div class="marquee">
+              <div class="inner">Situs Gacor Terpercaya Se-Asia — Marline4d • Admin Panel</div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="btn ghost" id="refreshBtn">Refresh</button>
+            <button class="btn ghost" id="logoutBtnTop">Logout</button>
+          </div>
+        </div>
+
+        <div class="content" id="contentArea">
+          <!-- Dynamic content injected here -->
+          <div id="view-dashboard">
+            <div class="grid">
+              <div class="card">
+                <h3>Informasi Admin</h3>
+                <div class="muted">Akun</div>
+                <div style="margin-top: 8px"><strong id="dash_username">-</strong> · <span id="dash_role">-</span></div>
+                <div style="margin-top: 12px" class="muted">Saldo total (tampilkan aggregate jika mau)</div>
+                <div style="margin-top: 8px; font-size: 18px; font-weight: 800; color: var(--accent)">Rp <span id="dash_saldo">0</span></div>
+              </div>
+
+              <div class="card">
+                <h3>Ringkasan</h3>
+                <div class="muted">Pending</div>
+                <div style="display: flex; gap: 8px; margin-top: 8px">
+                  <div style="flex: 1; background: rgba(255, 255, 255, 0.02); padding: 10px; border-radius: 8px">
+                    <div class="small-muted">Deposit Pending</div>
+                    <div id="stat_deposit_pending" style="font-weight: 800; font-size: 18px; margin-top: 6px">0</div>
+                  </div>
+                  <div style="flex: 1; background: rgba(255, 255, 255, 0.02); padding: 10px; border-radius: 8px">
+                    <div class="small-muted">Withdraw Pending</div>
+                    <div id="stat_withdraw_pending" style="font-weight: 800; font-size: 18px; margin-top: 6px">0</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3>Quick Actions</h3>
+                <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 8px">
+                  <button class="btn" id="openDepositsView">Lihat Deposit</button>
+                  <button class="btn" id="openWithdrawsView">Lihat Withdraw</button>
+                  <button class="btn ghost" id="openUsersView">Kelola Users</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 12px">
+              <h3>Recent Deposits</h3>
+              <div id="recentDepositsList" class="muted small-muted" style="margin-top: 8px">Memuat...</div>
+            </div>
+          </div>
+
+          <!-- DEPOSITS VIEW -->
+          <div id="view-deposits" style="display: none">
+            <h2 style="margin-top: 0; margin-bottom: 12px; color: var(--accent)">Daftar Deposit</h2>
+            <div class="card">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Nominal</th>
+                    <th>Tujuan</th>
+                    <th>Bukti</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="depositTbody">
+                  <tr>
+                    <td colspan="6" class="small-muted">Memuat...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- WITHDRAWS VIEW -->
+          <div id="view-withdraws" style="display: none">
+            <h2 style="margin-top: 0; margin-bottom: 12px; color: var(--accent)">Daftar Withdraw</h2>
+            <div class="card">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Nominal</th>
+                    <th>Catatan</th>
+                    <th>Tanggal</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="withdrawTbody">
+                  <tr>
+                    <td colspan="6" class="small-muted">Memuat...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- USERS VIEW -->
+          <div id="view-users" style="display: none">
+            <h2 style="margin-top: 0; margin-bottom: 12px; color: var(--accent)">Daftar Pengguna</h2>
+            <div class="card" style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center">
+              <div class="muted">Tambah admin baru atau cari user</div>
+              <div style="display: flex; gap: 8px">
+                <input id="searchUser" placeholder="cari username..." style="padding: 8px; border-radius: 8px; background: transparent; border: 1px solid rgba(255, 255, 255, 0.03); color: #e6def7" />
+                <button class="btn ghost" id="refreshUsersBtn">Refresh</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Password</th>
+                    <th>Role</th>
+                    <th>Saldo</th>
+                    <th>Bank</th>
+                    <th>Rekening</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTbody">
+                  <tr>
+                    <td colspan="7" class="small-muted">Memuat...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- LOGS/MESSAGES/SETTINGS placeholders -->
+          <div id="view-logs" style="display: none">
+            <h2 style="color: var(--accent)">Riwayat & Logs</h2>
+            <div class="card"><div class="muted">(Placeholder) — nanti tampilkan aktivitas penting: login, deposit/withdraw actions, dll.</div></div>
+          </div>
+
+          <div id="view-messages" style="display: none">
+            <h2 style="color: var(--accent)">Pesan</h2>
+            <div class="card"><div class="muted">(Placeholder) — pesan dari user bisa ditambahkan nanti.</div></div>
+          </div>
+
+          <div id="view-settings" style="display: none">
+            <h2 style="color: var(--accent)">Settings</h2>
+            <div class="card">
+              <div class="muted">Pengaturan umum panel</div>
+              <div style="margin-top: 8px; display: flex; gap: 8px">
+                <button class="btn ghost" id="btnCreateAdmin">Buat Admin (contoh)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ui helper (loading/toast/progress) -->
+    <script src="js/ui.js"></script>
+
+    <script>
+      // === admin.html JS SPA ===
+      (function () {
+        const API = "http://127.0.0.1:8080";
+
+        // Elements
+        const navItems = document.querySelectorAll(".nav-item");
+        const views = {
+          dashboard: document.getElementById("view-dashboard"),
+          deposits: document.getElementById("view-deposits"),
+          withdraws: document.getElementById("view-withdraws"),
+          users: document.getElementById("view-users"),
+          logs: document.getElementById("view-logs"),
+          messages: document.getElementById("view-messages"),
+          settings: document.getElementById("view-settings"),
+        };
+
+        const adminNameEl = document.getElementById("adminName");
+        const adminRoleEl = document.getElementById("adminRole");
+        const adminAvatarEl = document.getElementById("adminAvatar");
+        const dashUserEl = document.getElementById("dash_username");
+        const dashRoleEl = document.getElementById("dash_role");
+        const dashSaldoEl = document.getElementById("dash_saldo");
+        const statDepositPending = document.getElementById("stat_deposit_pending");
+        const statWithdrawPending = document.getElementById("stat_withdraw_pending");
+        const recentDepositsList = document.getElementById("recentDepositsList");
+
+        // Tables
+        const depositTbody = document.getElementById("depositTbody");
+        const withdrawTbody = document.getElementById("withdrawTbody");
+        const usersTbody = document.getElementById("usersTbody");
+
+        // Buttons
+        const refreshBtn = document.getElementById("refreshBtn");
+        const logoutBtnTop = document.getElementById("logoutBtnTop");
+        const openDepositsView = document.getElementById("openDepositsView");
+        const openWithdrawsView = document.getElementById("openWithdrawsView");
+        const openUsersView = document.getElementById("openUsersView");
+        const refreshUsersBtn = document.getElementById("refreshUsersBtn");
+        const searchUserInput = document.getElementById("searchUser");
+        const btnCreateAdmin = document.getElementById("btnCreateAdmin");
+
+        // Session check (use same keys as app login)
+        const username = localStorage.getItem("username");
+        const role = localStorage.getItem("role");
+
+        if (!username || role !== "admin") {
+          showToast("Akses ditolak! Anda bukan admin.", "error");
+          setTimeout(() => (location.href = "login.html"), 900);
+        }
+
+        // init admin info
+        function initAdminInfo() {
+          adminNameEl.textContent = username || "admin";
+          adminRoleEl.textContent = role || "admin";
+          adminAvatarEl.textContent = (username || "A").slice(0, 1).toUpperCase();
+          dashUserEl.textContent = username;
+          dashRoleEl.textContent = role;
+        }
+
+        // NAV handling
+        navItems.forEach((btn) => {
+          btn.addEventListener("click", () => {
+            navItems.forEach((x) => x.classList.remove("active"));
+            btn.classList.add("active");
+            const view = btn.dataset.view;
+            showView(view);
+          });
+        });
+
+        function showView(name) {
+          Object.values(views).forEach((v) => (v.style.display = "none"));
+          const v = views[name];
+          if (v) v.style.display = "";
+          // optionally load data per view
+          if (name === "dashboard") loadDashboard();
+          if (name === "deposits") loadDeposits();
+          if (name === "withdraws") loadWithdraws();
+          if (name === "users") loadUsers();
+        }
+
+        // Fetch helpers
+        async function apiGet(path) {
+          const res = await fetch(API + path);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          return res.json();
+        }
+        async function apiPost(path, body) {
+          const res = await fetch(API + path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+          return res.json();
+        }
+
+        // Load functions
+        async function loadDashboard() {
+          try {
+            // show quick loading
+            showLoading(500);
+            const deposits = await apiGet("/admin/deposits");
+            const withdraws = await apiGet("/admin/withdraws");
+
+            const pendingD = deposits.filter((d) => d.status === "pending").length;
+            const pendingW = withdraws.filter((w) => w.status === "pending").length;
+            statDepositPending.textContent = pendingD;
+            statWithdrawPending.textContent = pendingW;
+
+            // recent deposits
+            const recent = deposits.slice().reverse().slice(0, 6);
+            if (recent.length === 0) recentDepositsList.innerHTML = "<i class='small-muted'>Belum ada deposit</i>";
+            else {
+              recentDepositsList.innerHTML = recent
+                .map(
+                  (r) =>
+                    `<div style="padding:6px 0;border-bottom:1px dashed rgba(255,255,255,0.02)">${r.timestamp} — <strong>${r.username}</strong> Rp ${Number(r.nominal).toLocaleString("id-ID")} — <span class="small-muted">${
+                      r.status
+                    }</span></div>`
+                )
+                .join("");
+            }
+
+            // dash saldo aggregate (optional)
+            // compute total saldo sum for display (not modifying DB)
+            const users = await apiGet("/admin/users");
+            const totalSaldo = users.reduce((s, u) => s + (Number(u.saldo) || 0), 0);
+            dashSaldoEl.textContent = totalSaldo.toLocaleString("id-ID");
+          } catch (err) {
+            console.error(err);
+            showToast("Gagal memuat dashboard", "error");
+          } finally {
+            // hideLoading handled by ui.js automatically by duration param
+          }
+        }
+
+        async function loadDeposits() {
+          try {
+            showLoading(700);
+            const data = await apiGet("/admin/deposits");
+            if (!Array.isArray(data) || data.length === 0) {
+              depositTbody.innerHTML = `<tr><td colspan="6" class="small-muted">Belum ada deposit</td></tr>`;
+              return;
+            }
+            depositTbody.innerHTML = data
+              .map((d) => {
+                const bukti = d.bukti ? `<a href="${d.bukti}" target="_blank" class="small-muted">Lihat</a>` : "<span class='small-muted'>-</span>";
+                const status = `<span class="small-muted">${d.status}</span>`;
+                const action = d.status === "pending" ? `<div class="actions-cell"><button class="btn" onclick="accDepositHandler('${escapeHtml(d.username)}', ${Number(d.nominal)})">ACC</button></div>` : "-";
+                return `<tr>
+                <td>${escapeHtml(d.username)}</td>
+                <td>Rp ${Number(d.nominal).toLocaleString("id-ID")}</td>
+                <td>${escapeHtml(d.tujuan || "-")}</td>
+                <td>${bukti}</td>
+                <td>${status}</td>
+                <td class="actions-cell">${action}</td>
+              </tr>`;
+              })
+              .join("");
+          } catch (err) {
+            console.error(err);
+            depositTbody.innerHTML = `<tr><td colspan="6" class="small-muted">Gagal memuat deposit</td></tr>`;
+          }
+        }
+
+        async function loadWithdraws() {
+          try {
+            showLoading(700);
+            const data = await apiGet("/admin/withdraws");
+            if (!Array.isArray(data) || data.length === 0) {
+              withdrawTbody.innerHTML = `<tr><td colspan="6" class="small-muted">Belum ada withdraw</td></tr>`;
+              return;
+            }
+            withdrawTbody.innerHTML = data
+              .map((w) => {
+                const status = `<span class="small-muted">${w.status}</span>`;
+                const aksi =
+                  w.status === "pending"
+                    ? `<button class="btn" onclick="accWithdrawHandler('${escapeHtml(w.username)}', ${Number(w.nominal)})">ACC</button> <button class="btn danger" onclick="rejectWithdrawHandler('${escapeHtml(w.username)}', ${Number(
+                        w.nominal
+                      )})">Tolak</button>`
+                    : "-";
+                return `<tr>
+                <td>${escapeHtml(w.username)}</td>
+                <td>Rp ${Number(w.nominal).toLocaleString("id-ID")}</td>
+                <td>${escapeHtml(w.catatan || "-")}</td>
+                <td>${w.timestamp}</td>
+                <td>${status}</td>
+                <td class="actions-cell">${aksi}</td>
+              </tr>`;
+              })
+              .join("");
+          } catch (err) {
+            console.error(err);
+            withdrawTbody.innerHTML = `<tr><td colspan="6" class="small-muted">Gagal memuat withdraw</td></tr>`;
+          }
+        }
+
+        async function loadUsers(q = "") {
+          try {
+            showLoading(600);
+            const data = await apiGet("/admin/users");
+            let list = data;
+            if (q) list = list.filter((u) => (u.username || "").toLowerCase().includes(q.toLowerCase()));
+            if (!Array.isArray(list) || list.length === 0) {
+              usersTbody.innerHTML = `<tr><td colspan="7" class="small-muted">Belum ada user</td></tr>`;
+              return;
+            }
+            usersTbody.innerHTML = list
+              .map((u) => {
+                return `<tr>
+                <td>${escapeHtml(u.username)}</td>
+                <td class="small-muted">${escapeHtml(u.password)}</td>
+                <td>${escapeHtml(u.role || "user")}</td>
+                <td>Rp ${(Number(u.saldo) || 0).toLocaleString("id-ID")}</td>
+                <td class="small-muted">${escapeHtml(u.bank || "-")}</td>
+                <td class="small-muted">${escapeHtml(u.norek || "-")} <div class="small-muted">${escapeHtml(u.nama_rekening || "")}</div></td>
+                <td class="actions-cell">
+                  ${u.role !== "admin" ? `<button class="btn danger" onclick="deleteUserHandler('${escapeHtml(u.username)}')">Hapus</button>` : `<span class="small-muted">Admin</span>`}
+                </td>
+              </tr>`;
+              })
+              .join("");
+          } catch (err) {
+            console.error(err);
+            usersTbody.innerHTML = `<tr><td colspan="7" class="small-muted">Gagal memuat users</td></tr>`;
+          }
+        }
+
+        // Action handlers (exposed to global for inline onclicks)
+        window.accDepositHandler = async function (user, nominal) {
+          if (!confirmAction(`ACC deposit ${user} Rp ${nominal.toLocaleString("id-ID")}?`)) return;
+          try {
+            showLoading(700);
+            const res = await apiPost("/admin/confirm_deposit", { username: user, nominal });
+            if (res.success) {
+              showToast("Deposit dikonfirmasi", "success");
+              await loadDeposits();
+              await loadUsers();
+              loadDashboard();
+            } else showToast(res.msg || "Gagal konfirmasi deposit", "error");
+          } catch (err) {
+            console.error(err);
+            showToast("Kesalahan server", "error");
+          }
+        };
+
+        window.accWithdrawHandler = async function (user, nominal) {
+          if (!confirmAction(`ACC withdraw ${user} Rp ${nominal.toLocaleString("id-ID")}?`)) return;
+          try {
+            showLoading(700);
+            const res = await apiPost("/admin/confirm_withdraw", { username: user, nominal });
+            if (res.success) {
+              showToast("Withdraw disetujui", "success");
+              await loadWithdraws();
+              await loadUsers();
+              loadDashboard();
+            } else showToast(res.msg || "Gagal konfirmasi withdraw", "error");
+          } catch (err) {
+            console.error(err);
+            showToast("Kesalahan server", "error");
+          }
+        };
+
+        window.rejectWithdrawHandler = async function (user, nominal) {
+          if (!confirmAction(`Tolak withdraw ${user} Rp ${nominal.toLocaleString("id-ID")}?`)) return;
+          try {
+            showLoading(500);
+            const res = await apiPost("/admin/reject_withdraw", { username: user, nominal });
+            if (res.success) {
+              showToast("Withdraw ditolak", "info");
+              await loadWithdraws();
+              loadDashboard();
+            } else showToast(res.msg || "Gagal menolak withdraw", "error");
+          } catch (err) {
+            console.error(err);
+            showToast("Kesalahan server", "error");
+          }
+        };
+
+        window.deleteUserHandler = async function (user) {
+          if (!confirmAction(`Hapus user ${user}?`)) return;
+          try {
+            showLoading(500);
+            const res = await apiPost("/admin/delete_user", { username: user });
+            if (res.success) {
+              showToast("User dihapus", "success");
+              await loadUsers();
+              loadDashboard();
+            } else showToast(res.msg || "Gagal hapus user", "error");
+          } catch (err) {
+            console.error(err);
+            showToast("Kesalahan server", "error");
+          }
+        };
+
+        // helper confirm UI (uses toast but simple)
+        function confirmAction(msg) {
+          return confirm(msg); // keep simple - could be replaced with modal
+        }
+
+        // small escape helper
+        function escapeHtml(s) {
+          if (!s && s !== 0) return "";
+          return String(s).replace(/[&<>"']/g, function (m) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;" }[m];
+          });
+        }
+
+        // EVENTS
+        refreshBtn.addEventListener("click", () => {
+          const active = document.querySelector(".nav button.active")?.dataset.view || "dashboard";
+          showView(active);
+          showToast("Refreshed", "info");
+        });
+
+        logoutBtnTop.addEventListener("click", () => {
+          localStorage.clear();
+          showToast("Logout berhasil", "info");
+          setTimeout(() => (location.href = "login.html"), 800);
+        });
+
+        openDepositsView.addEventListener("click", () => {
+          document.querySelector('.nav-item[data-view="deposits"]').click();
+        });
+        openWithdrawsView.addEventListener("click", () => {
+          document.querySelector('.nav-item[data-view="withdraws"]').click();
+        });
+        openUsersView.addEventListener("click", () => {
+          document.querySelector('.nav-item[data-view="users"]').click();
+        });
+
+        refreshUsersBtn.addEventListener("click", () => loadUsers(searchUserInput.value.trim()));
+
+        searchUserInput.addEventListener("input", (e) => {
+          const q = e.target.value.trim();
+          loadUsers(q);
+        });
+
+        btnCreateAdmin.addEventListener("click", async () => {
+          const name = prompt("Masukkan username admin baru:");
+          if (!name) return;
+          const pass = prompt("Masukkan password admin baru:");
+          if (!pass) return;
+          try {
+            showLoading(700);
+            const res = await apiPost("/admin/add_admin", { username: name, password: pass });
+            if (res.success) {
+              showToast("Admin berhasil dibuat", "success");
+              loadUsers();
+            } else showToast(res.msg || "Gagal menambah admin", "error");
+          } catch (err) {
+            console.error(err);
+            showToast("Kesalahan server", "error");
+          }
+        });
+
+        // initial
+        initAdminInfo();
+        showView("dashboard");
+      })();
+    </script>
+  </body>
+</html>

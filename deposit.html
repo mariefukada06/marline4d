@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Deposit | Marline4d</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <style>
+      body {
+        background: radial-gradient(ellipse at bottom, #1a0e2b 0%, #0c0615 100%);
+        color: #e6d6ff;
+        font-family: "Poppins", sans-serif;
+        margin: 0;
+      }
+
+      .card {
+        background: rgba(27, 15, 46, 0.9);
+        border-radius: 16px;
+        padding: 30px;
+        margin: 80px auto 40px;
+        max-width: 700px;
+        box-shadow: 0 0 25px rgba(142, 91, 255, 0.25);
+        backdrop-filter: blur(10px);
+      }
+
+      h2 {
+        color: #b47cff;
+        margin-bottom: 15px;
+        font-weight: 700;
+        text-align: center;
+      }
+
+      label {
+        display: block;
+        margin: 10px 0 5px;
+        font-weight: 600;
+        color: #d6c2ff;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 10px;
+        border-radius: 8px;
+        border: 1px solid #4c2b7d;
+        background: #2a1b3d;
+        color: #fff;
+        font-size: 14px;
+        outline: none;
+      }
+
+      input:focus {
+        border-color: #b47cff;
+        box-shadow: 0 0 10px rgba(180, 124, 255, 0.3);
+      }
+
+      .btn {
+        display: inline-block;
+        background: linear-gradient(90deg, #6a3ac7, #b47cff);
+        border: none;
+        border-radius: 10px;
+        padding: 10px 16px;
+        color: white;
+        cursor: pointer;
+        font-weight: 600;
+        margin-top: 15px;
+        transition: all 0.3s;
+      }
+
+      .btn:hover {
+        opacity: 0.9;
+        transform: translateY(-1px);
+      }
+
+      .btn-secondary {
+        background: transparent;
+        color: #b47cff;
+        border: 1px solid #b47cff;
+      }
+
+      .btn-secondary:hover {
+        background: #b47cff;
+        color: white;
+      }
+
+      .rekening-box {
+        background: #281843;
+        border: 1px solid #4c2b7d;
+        padding: 14px;
+        border-radius: 10px;
+        color: #d4c6ff;
+        margin-top: 8px;
+        position: relative;
+      }
+
+      .rekening-box button.copy-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: #6a3ac7;
+        border: none;
+        border-radius: 6px;
+        padding: 4px 10px;
+        color: white;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      .rekening-box button.copy-btn:hover {
+        background: #8e52ff;
+      }
+
+      footer {
+        text-align: center;
+        color: #9b8abf;
+        margin-top: 40px;
+        font-size: 13px;
+      }
+
+      /* === Notification (top) === */
+      #toast {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-100%);
+        background: rgba(49, 30, 85, 0.95);
+        color: #fff;
+        padding: 14px 22px;
+        border-radius: 10px;
+        box-shadow: 0 0 20px rgba(180, 124, 255, 0.3);
+        opacity: 0;
+        transition: all 0.4s ease;
+        z-index: 9999;
+      }
+
+      #toast.show {
+        transform: translateX(-50%) translateY(0);
+        opacity: 1;
+      }
+
+      #toast.success {
+        border-left: 4px solid #9f6bff;
+      }
+
+      #toast.error {
+        border-left: 4px solid #ff6464;
+      }
+
+      /* === Loading Overlay === */
+      #loadingOverlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(18, 9, 31, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+
+      #loadingOverlay.show {
+        opacity: 1;
+        pointer-events: all;
+      }
+
+      .loader {
+        width: 60px;
+        height: 60px;
+        border: 5px solid rgba(142, 91, 255, 0.2);
+        border-top-color: #b47cff;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="loadingOverlay"><div class="loader"></div></div>
+    <div id="toast"></div>
+
+    <div class="card">
+      <h2>💰 Form Deposit</h2>
+      <label>Username </label>
+      <input type="text" id="username" readonly />
+
+      <label>Rekening Asal </label>
+      <input type="text" id="rekAsal" placeholder="Contoh: DANA 08976654321 Martha" />
+
+      <label>Nomor Rekening Tujuan</label>
+      <div class="rekening-box">
+        <b>DANA</b><br />
+        No. Rek: <b id="noRek">085962703922</b><br />
+
+        <button class="copy-btn" onclick="copyRekening()">Salin</button>
+      </div>
+
+      <label>Unggah Bukti Transfer (jpg/png/webp)</label>
+      <input type="file" id="bukti" accept="image/*" />
+
+      <label>Nominal (Rp)</label>
+      <input type="number" id="nominal" placeholder="Masukkan jumlah deposit" />
+
+      <div style="text-align: center">
+        <button class="btn" id="kirimBtn">💸 Kirim Deposit</button>
+        <button class="btn btn-secondary" id="backBtn">Kembali</button>
+      </div>
+    </div>
+
+    <footer>© 2025 Marline4d — Situs Gacor Terpercaya Se-Asia</footer>
+
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+      const API_BASE = "http://127.0.0.1:8080";
+      const username = localStorage.getItem("username");
+      const role = localStorage.getItem("role");
+      const overlay = document.getElementById("loadingOverlay");
+
+      if (!username || role !== "user") {
+        showToast("Kamu belum login sebagai user!", "error");
+        setTimeout(() => (window.location.href = "login.html"), 1500);
+      }
+
+      document.getElementById("username").value = username;
+
+      // === Notifikasi ===
+      function showToast(msg, type = "success") {
+        const toast = document.getElementById("toast");
+        toast.textContent = msg;
+        toast.className = `show ${type}`;
+        setTimeout(() => (toast.className = toast.className.replace("show", "")), 2500);
+      }
+
+      // === Loading ===
+      function showLoading() {
+        overlay.classList.add("show");
+      }
+      function hideLoading() {
+        overlay.classList.remove("show");
+      }
+
+      // === Tombol kembali ===
+      document.getElementById("backBtn").addEventListener("click", () => {
+        showLoading();
+        setTimeout(() => (window.location.href = "home.html"), 700);
+      });
+
+      // === Kirim Deposit ===
+      document.getElementById("kirimBtn").addEventListener("click", async () => {
+        const rekAsal = document.getElementById("rekAsal").value.trim();
+        const nominal = document.getElementById("nominal").value.trim();
+        const bukti = document.getElementById("bukti").files[0];
+
+        if (!rekAsal || !nominal || !bukti) {
+          showToast("Isi semua data & unggah bukti transfer!", "error");
+          return;
+        }
+
+        showLoading();
+        const formData = new FormData();
+        formData.append("username", username);
+        formData.append("rekAsal", rekAsal);
+        formData.append("nominal", nominal);
+        formData.append("bukti", bukti);
+
+        try {
+          const res = await fetch(`${API_BASE}/deposit`, { method: "POST", body: formData });
+          const data = await res.json();
+          hideLoading();
+          showToast(data.msg || "Deposit berhasil dikirim!");
+          setTimeout(() => (window.location.href = "home.html"), 1200);
+        } catch (err) {
+          hideLoading();
+          showToast("Terjadi kesalahan koneksi!", "error");
+        }
+      });
+
+      // === Salin nomor rekening ===
+      function copyRekening() {
+        const noRek = document.getElementById("noRek").textContent;
+        navigator.clipboard
+          .writeText(noRek)
+          .then(() => showToast("Nomor rekening disalin: " + noRek))
+          .catch(() => showToast("Gagal menyalin nomor rekening!", "error"));
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,243 @@
+:root {
+  --bg-1: #08070a;
+  --bg-2: #0f0b13;
+  --card: #15121a;
+  --accent: #8a4dff;
+  --accent-2: #b78cff;
+  --muted: #bfb8c9;
+  --glass: rgba(255, 255, 255, 0.03);
+  --goldish: #ffd66b;
+  --radius: 14px;
+  --maxw: 1200px;
+  font-family: Inter, "Kanit", system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background: linear-gradient(180deg, var(--bg-1), var(--bg-2));
+  color: var(--muted);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* === Layout === */
+.container {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 18px;
+}
+
+/* === Header === */
+.header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.01));
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  border: 1px solid rgba(138, 77, 255, 0.07);
+  box-shadow: 0 6px 30px rgba(10, 8, 15, 0.6);
+}
+
+.logo-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.logo {
+  height: 48px;
+  width: 48px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  display: grid;
+  place-items: center;
+  font-weight: 700;
+  color: white;
+}
+
+.site-title {
+  font-size: 18px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.marquee {
+  flex: 1;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(138, 77, 255, 0.08), rgba(183, 140, 255, 0.02));
+  color: var(--accent);
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.auth-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+/* === Login Layout === */
+.login-wrapper {
+  display: grid;
+  grid-template-columns: 1fr 420px;
+  gap: 28px;
+  align-items: center;
+  padding: 24px;
+}
+
+@media (max-width: 940px) {
+  .login-wrapper {
+    grid-template-columns: 1fr;
+  }
+}
+
+.hero {
+  padding: 28px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.01), rgba(255, 255, 255, 0.02));
+  border: 1px solid rgba(255, 255, 255, 0.02);
+}
+
+.hero h1 {
+  color: white;
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+.hero p {
+  color: var(--muted);
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+/* === Card === */
+.card {
+  background: var(--card);
+  border-radius: 12px;
+  padding: 18px;
+  border: 1px solid rgba(138, 77, 255, 0.06);
+  box-shadow: 0 12px 30px rgba(10, 8, 15, 0.55);
+}
+
+/* === Input Field === */
+.input {
+  background: #1a1026 !important;
+  color: #fff !important;
+  border: 1px solid #3b2a5e !important;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 15px;
+  width: 100%;
+  outline: none;
+  transition: border 0.2s ease, background 0.2s ease;
+}
+
+.input:focus {
+  border-color: #8c5bff !important;
+  background: #231538 !important;
+}
+
+.input::placeholder {
+  color: #a092b7 !important;
+}
+
+/* === Autofill Chrome fix === */
+input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0px 1000px #1a1026 inset !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+}
+
+/* === Buttons === */
+.btn {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 0;
+  cursor: pointer;
+  font-weight: 700;
+  transition: all 0.3s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  color: white;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.1);
+  transform: translateY(-2px);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  color: var(--muted);
+}
+
+.btn-ghost:hover {
+  color: white;
+  border-color: var(--accent);
+}
+
+/* === Fade In Animation === */
+body.fade-ready {
+  opacity: 0;
+  transition: opacity 0.6s ease;
+}
+body.fade-in {
+  opacity: 1;
+}
+
+/* === Small text === */
+.small {
+  font-size: 13px;
+  color: #9b93a7;
+}
+
+/* === Game section & Home components tetap (tidak dihapus) === */
+/* Semua bagian yang kamu kirim tetap disimpan di bawah (providers, games, modal, dsb)
+   agar fitur lain seperti dashboard & deposit tidak hilang. */
+/* === FINAL FIX WARNA TEKS INPUT === */
+.input,
+.input:focus,
+.input:-webkit-autofill,
+.input:-webkit-autofill:focus,
+input:-webkit-autofill,
+input:-webkit-autofill:focus {
+  background: #1a1026 !important;
+  color: #ffffff !important;
+  border: 1px solid #3b2a5e !important;
+  -webkit-text-fill-color: #ffffff !important;
+  caret-color: #ffffff !important;
+  transition: background 0s, color 0s;
+}
+
+/* Pastikan placeholder juga tidak jadi hitam */
+.input::placeholder {
+  color: #a092b7 !important;
+}
+
+/* Jika mode terang aktif */
+:root.light-mode .input,
+:root.light-mode .input:focus {
+  background: #ffffff !important;
+  color: #000000 !important;
+  border: 1px solid #ccc !important;
+  -webkit-text-fill-color: #000000 !important;
+}

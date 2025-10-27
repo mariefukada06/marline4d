@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Marline4d — Dashboard</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <style>
+      body.fade-ready {
+        opacity: 0;
+        transition: opacity 0.6s ease;
+      }
+      body.fade-in {
+        opacity: 1;
+      }
+
+      .provider-menu {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .provider-btn {
+        background: #2a1b3d;
+        border: 1px solid #4c2b7d;
+        color: #d3b6ff;
+        font-weight: 600;
+        border-radius: 8px;
+        padding: 10px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .provider-btn:hover,
+      .provider-btn.active {
+        background: var(--accent);
+        color: white;
+        transform: translateY(-2px);
+      }
+
+      .new-games-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 18px;
+        margin-top: 10px;
+      }
+
+      .game-item {
+        position: relative;
+        background: #241539;
+        border-radius: 12px;
+        overflow: hidden;
+        cursor: pointer;
+        transition: transform 0.3s, box-shadow 0.3s;
+      }
+
+      .game-item:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 4px 10px rgba(183, 140, 255, 0.4);
+      }
+
+      .game-item img {
+        width: 100%;
+        border-bottom: 2px solid var(--accent);
+      }
+
+      .game-item p {
+        padding: 8px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 13px;
+        color: #d3b6ff;
+      }
+
+      .saldo-box {
+        background: #2e1b47;
+        border-radius: 10px;
+        padding: 10px 14px;
+        color: #d8c8ff;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+        gap: 10px;
+      }
+
+      .saldo-box .btn {
+        padding: 6px 12px;
+        font-size: 13px;
+      }
+
+      .deposit-list {
+        margin-top: 10px;
+        font-size: 13px;
+        color: #bca8e6;
+      }
+
+      .deposit-list div {
+        padding: 5px 0;
+        border-bottom: 1px solid #3a2960;
+      }
+
+      #withdrawBtn {
+        background: #ff8a65;
+        color: white;
+      }
+
+      #withdrawBtn:hover {
+        background: #ff7043;
+      }
+    </style>
+  </head>
+
+  <body class="fade-ready">
+    <div class="container">
+      <header class="header">
+        <div class="logo-row">
+          <img src="images/logo.jpg" alt="Logo Marline4d" style="height: 50px; border-radius: 8px; margin-right: 10px" />
+          <div>
+            <div class="site-title">Marline4d</div>
+            <div class="small">Situs Gacor Terpercaya Se-Asia</div>
+          </div>
+        </div>
+
+        <div class="marquee desktop-only">Selamat datang di Marline4d</div>
+
+        <div class="auth-row">
+          <div class="small">👋 Halo, <span id="usernameHeader" style="color: var(--accent)"></span></div>
+          <button id="logoutBtn" class="btn btn-ghost" style="margin-left: 10px">Keluar</button>
+        </div>
+      </header>
+
+      <main class="dashboard-wrapper">
+        <section class="hero card">
+          <h1 style="color: var(--accent)">Selamat datang, <span id="usernameTitle"></span>!</h1>
+          <p>Selamat bermain di Marline4d — semua game slot gacor favoritmu ada di sini.</p>
+          <div class="small" style="margin-top: 10px">
+            Waktu saat ini:
+            <span id="clock" style="font-weight: 700; color: var(--accent)"></span>
+          </div>
+
+          <div class="saldo-box">
+            <div>💰 Saldo: <span id="saldoUser">Rp 0</span></div>
+            <button id="depositBtn" class="btn btn-primary">Deposit</button>
+            <button id="withdrawBtn" class="btn">Withdraw</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3 style="color: var(--accent); margin-bottom: 10px">Riwayat Deposit</h3>
+          <div id="depositList" class="deposit-list"><i>Belum ada deposit...</i></div>
+        </section>
+
+        <section class="card">
+          <h3 style="color: var(--accent); margin-bottom: 10px">Riwayat Withdraw</h3>
+          <div id="withdrawList" class="deposit-list"><i>Belum ada withdraw...</i></div>
+        </section>
+
+        <section class="card">
+          <h3 style="color: var(--accent); margin-bottom: 10px">Provider Populer</h3>
+          <div id="providerMenu" class="provider-menu"></div>
+        </section>
+
+        <section class="card">
+          <h3 style="color: var(--accent); margin-bottom: 10px">Game Pilihan Marline4d</h3>
+          <div id="gamesGrid" class="new-games-grid"></div>
+        </section>
+      </main>
+
+      <footer style="margin-top: 18px; text-align: center; color: #8f86a0; font-size: 13px">© 2025 Marline4d — Situs Gacor Terpercaya Se-Asia</footer>
+    </div>
+    <script src="js/ui.js"></script>
+    <script src="js/app.js"></script>
+
+    <script>
+      const API_BASE = "http://127.0.0.1:8080";
+      const username = localStorage.getItem("username");
+      const role = localStorage.getItem("role");
+
+      if (!username || role !== "user") {
+        alert("Kamu belum login sebagai user!");
+        window.location.href = "login.html";
+      }
+
+      document.getElementById("usernameHeader").textContent = username;
+      document.getElementById("usernameTitle").textContent = username;
+
+      setInterval(() => {
+        document.getElementById("clock").textContent = new Date().toLocaleString("id-ID");
+      }, 1000);
+
+      async function loadSaldo() {
+        try {
+          const res = await fetch(`${API_BASE}/saldo/${username}`);
+          const data = await res.json();
+          document.getElementById("saldoUser").textContent = "Rp " + data.saldo.toLocaleString("id-ID");
+        } catch {
+          document.getElementById("saldoUser").textContent = "Rp 0";
+        }
+      }
+
+      async function loadDeposits() {
+        try {
+          const res = await fetch(`${API_BASE}/deposit/history/${username}`);
+          const data = await res.json();
+          const box = document.getElementById("depositList");
+          box.innerHTML = data.length ? data.map((d) => `<div>${d.timestamp} — <b>Rp ${d.nominal.toLocaleString("id-ID")}</b> (${d.status})</div>`).join("") : "<i>Belum ada deposit...</i>";
+        } catch {
+          document.getElementById("depositList").innerHTML = "<i>Gagal memuat data</i>";
+        }
+      }
+
+      async function loadWithdraws() {
+        try {
+          const res = await fetch(`${API_BASE}/withdraw/history/${username}`);
+          const data = await res.json();
+          const box = document.getElementById("withdrawList");
+          box.innerHTML = data.length ? data.map((w) => `<div>${w.timestamp} — <b>Rp ${w.nominal.toLocaleString("id-ID")}</b> (${w.status})</div>`).join("") : "<i>Belum ada withdraw...</i>";
+        } catch {
+          document.getElementById("withdrawList").innerHTML = "<i>Gagal memuat data</i>";
+        }
+      }
+
+      document.getElementById("depositBtn").addEventListener("click", () => (window.location.href = "deposit.html"));
+      document.getElementById("withdrawBtn").addEventListener("click", () => (window.location.href = "withdraw.html"));
+      document.getElementById("logoutBtn").addEventListener("click", () => {
+        localStorage.clear();
+        window.location.href = "login.html";
+      });
+
+      // === Dynamic game section (dengan tempat untuk link gambar) ===
+      const gameData = {
+        PGSoft: [
+          { name: "Mahjong Ways", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/02ff14f7e138432bb167c1ea40de27a7.webp" },
+          { name: "Mahjong Ways 2", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/8db3bd0435b84acda753919d5eae43ed.webp" },
+          { name: "Kraken Gold Rush", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/b70090e8572f47e487ad145f0c896f0e.webp" },
+          { name: "Grimms Bounty", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/bfc6e3e882fc4194ad6f5f1d15a4814c.webp" },
+          { name: "Galaxy Miner", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/b17469f33c934151a3b0e0c3507de288.webp" },
+          { name: "Dragons Treasure Quest", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/5fab8eb6fe4046a89cf7c352db1fa84d.webp" },
+          { name: "Diner Frenzy Spins", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/ca654243df28418890057cfe1bda178b.webp" },
+          { name: "Jack Giant Hunter", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/6eaceea65a6043ba8a532efbc84295ee.webp" },
+          { name: "Wild Bounty Showdown", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/0ff62406c53343b284f37aeae0b07219.webp" },
+          { name: "Wild Bandito", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/1db490fb88944c79b72d1a5d5b2ab3e7.webp" },
+          { name: "Lucky Neko", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/cc9ef9cdd5b342dd95941a8483bdeed3.webp" },
+          { name: "Treasure of Aztec", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/4fa0e67b3a394186a8a53434b1a57534.webp" },
+          { name: "Ways of the Qilin", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/62b24e049ce4419f8f57a66af6edb675.webp" },
+          { name: "Gemsstones Gold", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/44c3169f89d7438f87e49c214052c3b1.webp" },
+          { name: "Wild Ape", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/7e4846498b6e4b7ca04ee9f0b4ef8a29.webp" },
+          { name: "Cocktail Nights", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/96e5bf7c25c34a15b313e24c4e99584b.webp" },
+          { name: "Mafia Mayhem", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/9cb44640e78647929a9e7eef2f5cd5a0.webp" },
+          { name: "Yakuza Honor", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/9df33fde93b040759462a8e0bf27c07c.webp" },
+          { name: "Chicky Run", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/14678295ad0d431ebc5fae958e3f11be.webp" },
+          { name: "Rave Party Fever", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/9ac5593c8ebd445195cdaec22907e07b.webp" },
+          { name: "Dreams of Macau", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/cc5053277536438db269f7f733c1fe5b.webp" },
+          { name: "Fortune Tiger", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/474d688b39054d97944a116b077057a8.webp" },
+          { name: "Fortune Ox", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/105cd03d189d4816b1d4721908876392.webp" },
+          { name: "Leprechaun Riches", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/28c3f6221be04300af92636822f9d1b5.webp" },
+          { name: "Legend of Perseus", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/6c6c706d6a2c4ee99c2d6331d0240162.webp" },
+          { name: "Buffalo Win", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/d18355ceb1324fc182897991a1a4d60f.webp" },
+          { name: "Jurassic Kingdom", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/acacb224ab3b4dbf8cf392a5191f7b98.webp" },
+          { name: "Emoji Riches", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/46eb345827f54bc78b34629e13bfab5c.webp" },
+          { name: "Oriental Prosperity", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/187f50b83c634d27abd4a3f1cf0522c1.webp" },
+          { name: "Candy Burst", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/2c333a5c74344b2eae782e9647118d43.webp" },
+          { name: "Prosperity Fortune Tree", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/38d3a10196574355819de03029933fa7.webp" },
+          { name: "Mask Carnival", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/cd170028c8a54415856942b8aa4a8b86.webp" },
+          { name: "Queen of Bounty", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/bc2dc992c241463486a56859f862cf85.webp" },
+          { name: "Egypt’s Book of Mystery", img: "https://sga-cdn-hxg6b2d7ctb2c0eu.z02.azurefd.net/websites/medialibrary/images/1d6fa43c7a7f468d8a3166e6cdafd97f.webp" },
+          { name: "Hood vs Wolf", img: "https://img.viva88athenae.com/pg/images/hood-wolf.png" },
+        ],
+        "Pragmatic Play": [
+          { name: "Starlight Princess", img: "https://img.viva88athenae.com/pp/images/vs20starlight.png" },
+          { name: "Starlight Princess 1000", img: "https://img.viva88athenae.com/pp/images/vs20starlightx.png" },
+          { name: "Gates of Olympus", img: "https://img.viva88athenae.com/pp/images/vs20olympgate.png" },
+          { name: "Gates of Olympus 1000", img: "https://img.viva88athenae.com/pp/images/vs20olympx.png" },
+          { name: "Mahjong Wins 3 - Black Scatter", img: "https://img.viva88athenae.com/pp/images/vswaysmahwblck.png" },
+          { name: "Sweet Bonanza", img: "https://img.viva88athenae.com/pp/images/vs20fruitsw-t.png" },
+          { name: "Sweet Bonanza 1000", img: "https://img.viva88athenae.com/pp/images/vs20fruitswx.png" },
+          { name: "Great Rhino Megaways", img: "https://img.viva88athenae.com/pp/images/vswaysrhino-t.png" },
+          { name: "Wild West Gold", img: "https://img.viva88athenae.com/pp/images/vs40wildwest-t.png" },
+          { name: "Big Bass Bonanza", img: "https://img.viva88athenae.com/pp/images/vswaysbbb.png" },
+          { name: "Madame Destiny Megaways", img: "https://img.viva88athenae.com/pp/images/vswaysmadame.png" },
+          { name: "Sugar Rush Xmas", img: "https://img.viva88athenae.com/pp/images/vs20sugrux.png" },
+          { name: "Floating Dragon", img: "https://img.viva88athenae.com/pp/images/vs10floatdrg.png" },
+          { name: "The Dog House", img: "https://img.viva88athenae.com/pp/images/vs20doghouse-t.png" },
+          { name: "Fruit Party", img: "https://img.viva88athenae.com/pp/images/vs20fruitparty-t.png" },
+          { name: "Fruit Party 2", img: "https://img.viva88athenae.com/pp/images/vs20fparty2.png" },
+          { name: "Hot Fiesta", img: "https://img.viva88athenae.com/pp/images/vs25hotfiesta.png" },
+          { name: "Wild Wild Bananas", img: "https://img.viva88athenae.com/pp/images/vswayswwhex.png" },
+          { name: "Fire Strike", img: "https://img.viva88athenae.com/pp/images/vs10firestrike-t.png" },
+          { name: "Aztec Gems", img: "https://img.viva88athenae.com/pp/images/vs5aztecgems-t.png" },
+          { name: "Wolf Gold", img: "https://img.viva88athenae.com/pp/images/vs25wolfgold-t.png" },
+          { name: "Power of Thor", img: "https://img.viva88athenae.com/pp/images/vswayshammthor.png" },
+          { name: "Big Bass Hold & Spinner", img: "https://img.viva88athenae.com/pp/images/vs10bbhas.png" },
+          { name: "Wild Beach Party", img: "https://img.viva88athenae.com/pp/images/vs20bchprty.png" },
+          { name: "Lucky Lightning", img: "https://img.viva88athenae.com/pp/images/vswayslight.png" },
+          { name: "Christmas Carol Megaways", img: "https://img.viva88athenae.com/pp/images/vs20xmascarol.png" },
+        ],
+        "NoLimit City": [
+          { name: "The Crypt", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/thecrypt00000000.jpg?v=20250528" },
+          { name: "Dead Canary", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/deadcanary000000.jpg?v=20250528" },
+          { name: "Tombstone RIP", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/tombstonerip0000.jpg?v=20250528" },
+          { name: "Beheaded", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/beheaded00000000.jpg?v=20250528" },
+          { name: "Blood Diamond", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/blooddiamond0000.jpg?v=20250528" },
+          { name: "Whacked", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/whacked000000000.jpg?v=20250528" },
+          { name: "Serial", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/serial0000000000.jpg?v=20250528" },
+          { name: "Disturbed", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/disturbed0000000.jpg?v=20250528" },
+          { name: "Mental", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/mental0000000000.jpg?v=20250528" },
+          { name: "Fire in the Hole", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/fireinthehole000.jpg?v=20250528" },
+          { name: "Fire in the Hole 2", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/fireinthehole200.jpg?v=20250528" },
+          { name: "Das xBoot", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/dasxboot00000000.jpg?v=20250528" },
+          { name: "Punk Toilet", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/punktoilet000000.jpg?v=20250528" },
+          { name: "True Kult", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/truekult00000000.jpg?v=20250528" },
+          { name: "Rock Bottom", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/rockbottom000000.jpg?v=20250528" },
+          { name: "Karen Maneater", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/karen00000000000.jpg?v=20250528" },
+          { name: "Folsom Prison", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/folsomprison0000.jpg?v=20250528" },
+          { name: "Infectious 5", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/infectious500000.jpg?v=20250528" },
+          { name: "El Paso Gunfight", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/elpaso0000000000.jpg?v=20250528" },
+          { name: "Misery Mining", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/miserymining0000.jpg?v=20250528" },
+          { name: "Walk of Shame", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/walkofshame00000.jpg?v=20250528" },
+          { name: "Remember Gulag", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/remembergulag000.jpg?v=20250528" },
+          { name: "Legion X", img: "//dsuown9evwz4y.cloudfront.net/Images/providers/NOLIMITCITY/legionx000000000.jpg?v=20250528" },
+        ],
+      };
+
+      const providerMenu = document.getElementById("providerMenu");
+      const gamesGrid = document.getElementById("gamesGrid");
+
+      Object.keys(gameData).forEach((prov, i) => {
+        const btn = document.createElement("div");
+        btn.className = "provider-btn";
+        btn.textContent = prov;
+        btn.onclick = () => {
+          showGames(prov);
+          document.querySelectorAll(".provider-btn").forEach((el) => el.classList.remove("active"));
+          btn.classList.add("active");
+        };
+        if (i === 0) btn.classList.add("active");
+        providerMenu.appendChild(btn);
+      });
+
+      function showGames(provider) {
+        gamesGrid.innerHTML = "";
+        gameData[provider].forEach((game) => {
+          const div = document.createElement("div");
+          div.className = "game-item";
+          const image = game.img || `https://via.placeholder.com/300x200?text=${encodeURIComponent(game.name)}`;
+          div.innerHTML = `
+            <img src="${image}" alt="${game.name}" />
+            <p>${game.name}</p>
+          `;
+          div.addEventListener("click", async () => {
+            try {
+              const res = await fetch(`${API_BASE}/saldo/${username}`);
+              const data = await res.json();
+              const saldo = data.saldo || 0;
+              if (saldo <= 0) {
+                alert("❌ Kamu belum punya saldo, deposit dulu biar bisa main!");
+              } else {
+                alert("🎮 Silahkan Isi Saldo Terlebih dahulu");
+              }
+            } catch {
+              alert("⚠️ Gagal memeriksa saldo, coba lagi nanti.");
+            }
+          });
+          gamesGrid.appendChild(div);
+        });
+      }
+
+      showGames(Object.keys(gameData)[0]);
+
+      window.addEventListener("load", () => {
+        document.body.classList.add("fade-in");
+        loadSaldo();
+        loadDeposits();
+        loadWithdraws();
+      });
+    </script>
+  </body>
+</html>

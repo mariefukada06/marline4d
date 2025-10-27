@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Daftar Akun - Marline4d</title>
+    <link rel="stylesheet" href="css/styles.css" />
+    <style>
+      /* ====== BACKGROUND UTAMA ====== */
+      body {
+        background: linear-gradient(135deg, #140a24, #1b0f31);
+        font-family: "Poppins", sans-serif;
+        color: #e8dfff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+        overflow: hidden;
+      }
+
+      /* ====== PRELOADER ====== */
+      #preloader {
+        position: fixed;
+        inset: 0;
+        background: #140a24;
+        color: #c7a4ff;
+        font-size: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+        transition: opacity 0.6s ease;
+      }
+
+      #preloader.fade-out {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* ====== BOX REGISTER ====== */
+      .register-box {
+        background: rgba(42, 27, 64, 0.45);
+        border: 1px solid rgba(180, 140, 255, 0.25);
+        border-radius: 20px;
+        padding: 35px;
+        width: 100%;
+        max-width: 420px;
+        box-shadow: 0 8px 40px rgba(131, 87, 255, 0.3);
+        backdrop-filter: blur(12px);
+        animation: fadeIn 1s ease forwards;
+        opacity: 0;
+        transform: translateY(15px);
+        box-sizing: border-box;
+      }
+
+      @keyframes fadeIn {
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      h1 {
+        text-align: center;
+        color: #d3b4ff;
+        margin-bottom: 25px;
+        font-size: 24px;
+      }
+
+      label {
+        font-size: 14px;
+        color: #d7c9ff;
+        margin-bottom: 4px;
+        display: block;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #5c3f94;
+        border-radius: 10px;
+        background: rgba(31, 19, 51, 0.6);
+        color: #f4eaff;
+        font-size: 14px;
+        margin-bottom: 14px;
+        outline: none;
+        transition: 0.2s;
+        box-sizing: border-box;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: #b98aff;
+        box-shadow: 0 0 8px rgba(185, 138, 255, 0.4);
+      }
+
+      .password-box {
+        position: relative;
+      }
+
+      .toggle-pass {
+        position: absolute;
+        right: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #b98aff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+      }
+
+      .toggle-pass svg {
+        width: 20px;
+        height: 20px;
+        fill: #b98aff;
+        transition: 0.2s ease;
+      }
+
+      .toggle-pass:hover svg {
+        fill: #d6b4ff;
+      }
+
+      button {
+        width: 100%;
+        padding: 12px;
+        background: linear-gradient(135deg, #9a70ff, #6e35e6);
+        color: white;
+        font-weight: 600;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 15px;
+        transition: 0.3s;
+      }
+
+      button:hover {
+        background: linear-gradient(135deg, #b28cff, #8750f0);
+        transform: translateY(-2px);
+      }
+
+      .bottom-text {
+        text-align: center;
+        margin-top: 18px;
+        font-size: 13px;
+        color: #cbb6ff;
+      }
+
+      .bottom-text a {
+        color: #d6b4ff;
+        text-decoration: none;
+        font-weight: 600;
+      }
+
+      .bottom-text a:hover {
+        text-decoration: underline;
+      }
+
+      .error-msg {
+        color: #ff7070;
+        text-align: center;
+        margin-bottom: 10px;
+        font-size: 13px;
+      }
+
+      .success-msg {
+        color: #6fff8b;
+        text-align: center;
+        margin-bottom: 10px;
+        font-size: 13px;
+      }
+
+      /* === RESPONSIF === */
+      @media (max-width: 480px) {
+        .register-box {
+          padding: 25px;
+          max-width: 100%;
+        }
+        h1 {
+          font-size: 20px;
+        }
+        input,
+        select,
+        button {
+          font-size: 13px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="preloader">Memuat halaman...</div>
+
+    <div class="register-box">
+      <h1>Daftar Akun</h1>
+      <div id="msgBox"></div>
+
+      <label>Username</label>
+      <input id="username" placeholder="Masukkan username" required />
+
+      <label>Password</label>
+      <div class="password-box">
+        <input id="password" type="password" placeholder="Minimal 4 karakter" required />
+        <span class="toggle-pass" onclick="togglePassword()">
+          <!-- SVG mata elegan -->
+          <svg id="eyeIcon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <path d="M12 5C7 5 2.73 8.11 1 12c1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 12a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z" />
+          </svg>
+        </span>
+      </div>
+
+      <label>Email (opsional)</label>
+      <input id="email" type="email" placeholder="contoh@email.com" />
+
+      <label>No. HP</label>
+      <input id="telp" type="text" placeholder="08xxxxxxxxxx" />
+
+      <label>Pilih Bank / E-Wallet</label>
+      <select id="bank">
+        <option value="">-- Pilih --</option>
+        <option value="BCA">BCA</option>
+        <option value="BRI">BRI</option>
+        <option value="BNI">BNI</option>
+        <option value="MANDIRI">MANDIRI</option>
+        <option value="DANA">DANA</option>
+        <option value="OVO">OVO</option>
+        <option value="GOPAY">GoPay</option>
+      </select>
+
+      <label>Nomor Rekening / Akun</label>
+      <input id="norek" placeholder="Masukkan nomor rekening / akun" />
+
+      <label>Nama Pemilik Rekening</label>
+      <input id="nama_rekening" placeholder="Sesuai buku rekening" />
+
+      <label>Kode Referal (opsional)</label>
+      <input id="referal" placeholder="Masukkan kode referal (jika ada)" />
+
+      <button onclick="register()">Daftar Sekarang</button>
+
+      <div class="bottom-text">
+        Sudah punya akun?
+        <a href="login.html">Login di sini</a>
+      </div>
+    </div>
+
+    <script>
+      // === Hilangkan teks "Memuat Halaman" setelah siap ===
+      window.addEventListener("load", () => {
+        const preloader = document.getElementById("preloader");
+        preloader.classList.add("fade-out");
+        setTimeout(() => preloader.remove(), 600);
+      });
+
+      // === Toggle Password ===
+      function togglePassword() {
+        const pass = document.getElementById("password");
+        const eyeIcon = document.getElementById("eyeIcon");
+
+        if (pass.type === "password") {
+          pass.type = "text";
+          eyeIcon.innerHTML = '<path d="M12 4.5c-7 0-10.94 5.23-12 7.5 1.06 2.27 5 7.5 12 7.5s10.94-5.23 12-7.5c-1.06-2.27-5-7.5-12-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/><circle cx="12" cy="12" r="2.5"/>';
+        } else {
+          pass.type = "password";
+          eyeIcon.innerHTML = '<path d="M12 5C7 5 2.73 8.11 1 12c1.73 3.89 6 7 11 7s9.27-3.11 11-7c-1.73-3.89-6-7-11-7zm0 12a5 5 0 110-10 5 5 0 010 10zm0-8a3 3 0 100 6 3 3 0 000-6z"/>';
+        }
+      }
+
+      const API = "http://127.0.0.1:8080";
+
+      async function register() {
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value.trim();
+        const email = document.getElementById("email").value.trim();
+        const telp = document.getElementById("telp").value.trim();
+        const bank = document.getElementById("bank").value.trim();
+        const norek = document.getElementById("norek").value.trim();
+        const nama_rekening = document.getElementById("nama_rekening").value.trim();
+        const referal = document.getElementById("referal").value.trim();
+        const msgBox = document.getElementById("msgBox");
+
+        msgBox.innerHTML = "";
+
+        if (!username || !password || !bank || !norek || !nama_rekening) {
+          msgBox.innerHTML = "<div class='error-msg'>Isi semua data wajib!</div>";
+          return;
+        }
+
+        if (password.length < 4) {
+          msgBox.innerHTML = "<div class='error-msg'>Password minimal 4 karakter!</div>";
+          return;
+        }
+
+        try {
+          const res = await fetch(`${API}/api/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password, email, telp, bank, norek, nama_rekening, referal }),
+          });
+
+          const data = await res.json();
+
+          if (res.ok) {
+            msgBox.innerHTML = "<div class='success-msg'>Pendaftaran berhasil! Mengarahkan ke login...</div>";
+            setTimeout(() => (window.location.href = "login.html"), 1500);
+          } else {
+            msgBox.innerHTML = `<div class='error-msg'>${data.msg}</div>`;
+          }
+        } catch {
+          msgBox.innerHTML = "<div class='error-msg'>Gagal terhubung ke server</div>";
+        }
+      }
+    </script>
+  </body>
+</html>

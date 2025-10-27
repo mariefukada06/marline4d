@@ -1,0 +1,125 @@
+/* === ui.css === */
+/* 🔮 Transisi Halaman dan Loading Overlay */
+
+#loadingOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(22, 10, 30, 0.75);
+  backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+#loadingOverlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+#loadingOverlay .spinner {
+  border: 4px solid rgba(255, 255, 255, 0.15);
+  border-top-color: var(--accent, #9d5eff);
+  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  animation: spin 0.9s linear infinite;
+  box-shadow: 0 0 20px rgba(157, 94, 255, 0.25);
+}
+
+#loadingOverlay p {
+  margin-top: 12px;
+  color: #d3b6ff;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  text-shadow: 0 0 6px rgba(157, 94, 255, 0.5);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 🔮 Progress Bar (atas halaman) */
+#pageProgress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent, #9d5eff), #b388ff);
+  width: 0;
+  z-index: 99999;
+  border-radius: 0 3px 3px 0;
+  transition: width 0.35s ease;
+}
+
+/* === Toast Notification Elegan === */
+.toast {
+  position: fixed;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-24px);
+  background: rgba(40, 25, 65, 0.85);
+  color: #f8edff;
+  padding: 14px 26px;
+  border-radius: 14px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 9999;
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(180, 122, 255, 0.3);
+}
+
+.toast.show {
+  opacity: 1;
+  pointer-events: all;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* 🟢 Variasi warna lembut */
+.toast.success {
+  background: rgba(60, 160, 90, 0.9);
+  color: #fff;
+  border-left: 4px solid #4ade80;
+  box-shadow: 0 6px 18px rgba(60, 160, 90, 0.3);
+}
+
+.toast.error {
+  background: rgba(200, 60, 60, 0.9);
+  color: #fff;
+  border-left: 4px solid #f87171;
+  box-shadow: 0 6px 18px rgba(200, 60, 60, 0.3);
+}
+
+.toast.info {
+  background: rgba(90, 60, 140, 0.9);
+  color: #fff;
+  border-left: 4px solid var(--accent, #9d5eff);
+  box-shadow: 0 6px 18px rgba(90, 60, 140, 0.3);
+}
+
+/* ✨ Efek transisi halaman */
+body.page-enter {
+  opacity: 0;
+  transform: translateY(10px);
+  transition: all 0.5s ease;
+}
+body.page-enter-active {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+body.page-exit {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: all 0.4s ease;
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "username": "zhinel",
+    "nominal": 10000,
+    "status": "berhasil"
+  },
+  {
+    "username": "zhinel",
+    "nominal": 10000,
+    "status": "berhasil"
+  },
+  {
+    "username": "zhinel",
+    "nominal": 10000,
+    "status": "berhasil"
+  },
+  {
+    "username": "zhinel",
+    "nominal": 30000,
+    "status": "berhasil"
+  },
+  {
+    "username": "user",
+    "nominal": 1000000,
+    "status": "berhasil",
+    "timestamp": "2025-10-22 20:07:01"
+  },
+  {
+    "username": "user",
+    "nominal": 1000000,
+    "status": "berhasil",
+    "timestamp": "2025-10-22 20:10:23"
+  },
+  {
+    "username": "user",
+    "nominal": 1000000,
+    "status": "berhasil",
+    "timestamp": "2025-10-23 20:45:53"
+  },
+  {
+    "username": "user",
+    "nominal": 100000,
+    "status": "berhasil",
+    "timestamp": "2025-10-23 20:47:08"
+  },
+  {
+    "username": "martha",
+    "nominal": 10000,
+    "tujuan": "DANA 083177685968 Bar***** Naf****",
+    "bukti": "/uploads/martha_20251023214258_Screenshot_2025-10-23_210103.png",
+    "status": "berhasil",
+    "timestamp": "2025-10-23 21:42:58"
+  },
+  {
+    "username": "martha",
+    "nominal": 10000,
+    "tujuan": "DANA",
+    "bukti": "/uploads/martha_20251023224111_Screenshot_2025-10-23_221012.png",
+    "status": "berhasil",
+    "timestamp": "2025-10-23 22:41:11"
+  }
+]
